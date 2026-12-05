@@ -8,7 +8,7 @@ Business Questions:
   2. What ticket categories are taking the longest to resolve?
   3. Is there a relationship between ticket resolution time and customer satisfaction?
 
-AI Disclosure: I had Claude Sonnet 5.5 help me create a skeleton for a Readme for the Github page. It also helped me with some of the data cleaning steps, but I did not use it to answer the business questions. I did not use any other AI tools for this project.
+AI Disclosure: I had Claude Sonnet 5.5 help me create a skeleton for a Readme for the Github page. It also helped me with some of the data cleaning steps, but I did not use it to answer the business questions. GitHub Copilot helped with chart creation, but I did not use any other AI tools for this project.
 """
 
 import pandas as pd
@@ -95,13 +95,25 @@ plt.tight_layout()
 plt.savefig("quarterly_revenue_trend.png")
 plt.show()
 
-# [Write a one-sentence finding in a comment]
+# We had a huge spike in Q3, which was likely due to a large project or contract that was completed during that quarter.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
 # What ticket categories are taking the longest to resolve?
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
-# [Write a one-sentence finding in a comment]
+
+res = df.groupby("category")["resolution_hours"].mean().sort_values(ascending=False).reset_index()
+print("\nAverage resolution time by category:")
+print(res)
+
+plt.figure(figsize=(9, 5))
+sns.barplot(x="category", y="resolution_hours", data=res)
+plt.title("Average Resolution Time by Ticket Category")
+plt.xlabel("Ticket Category")
+plt.ylabel("Average Resolution Time (hours)")
+plt.tight_layout()
+plt.savefig("avg_resolution_time_by_category.png")
+plt.show()
+
+# Security, hardware and network tickets take the longest to resolve, which may indicate that these issues are more complex or require specialized knowledge.
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # Is there a relationship between ticket resolution time and customer satisfaction?
