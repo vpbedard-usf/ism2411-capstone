@@ -4,11 +4,11 @@ Author: Vincent Bedard
 Date:   December 6, 2026
 
 Business Questions:
-  1. [Your question 1]
-  2. [Your question 2]
-  3. [Your question 3]
+  1. What is our quarterly revenue trend for IT?
+  2. What ticket categories are taking the longest to resolve?
+  3. Is there a relationship between ticket resolution time and customer satisfaction?
 
-AI Disclosure: I had Claude help me create a skeleton for a Readme for the Github page.
+AI Disclosure: I had Claude Sonnet 5.5 help me create a skeleton for a Readme for the Github page. It also helped me with some of the data cleaning steps, but I did not use it to answer the business questions. I did not use any other AI tools for this project.
 """
 
 import pandas as pd
@@ -82,18 +82,32 @@ print("\nRevenue by category:")
 print(df.groupby("category")["billed_amount"].sum().sort_values(ascending=False))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
-# [State your question in a comment]
+# What is our quarterly revenue trend for IT?
+
+df_quarterly_revenue = df.groupby("quarter")["billed_amount"].sum().reset_index()
+
+plt.figure(figsize=(4, 5))
+plt.plot(df_quarterly_revenue["quarter"], df_quarterly_revenue["billed_amount"], marker="o")
+plt.title("Quarterly Net Billed Amount Trend for IT")
+plt.xlabel("Quarter")
+plt.ylabel("Net Billed Amount")
+plt.tight_layout()
+plt.savefig("quarterly_revenue_trend.png")
+plt.show()
+
+# [Write a one-sentence finding in a comment]
+
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# What ticket categories are taking the longest to resolve?
 # [Your analysis code here]
 # [Your chart code here — with title, axis labels, savefig, show]
 # [Write a one-sentence finding in a comment]
 
-# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
-
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
+# Is there a relationship between ticket resolution time and customer satisfaction?
+# [Your analysis code here]
+# [Your chart code here — with title, axis labels, savefig, show]
+# [Write a one-sentence finding in a comment]
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
