@@ -8,7 +8,7 @@ Business Questions:
   2. [Your question 2]
   3. [Your question 3]
 
-AI Disclosure: [What, if anything, you used AI for]
+AI Disclosure: I had Claude help me create a skeleton for a Readme for the Github page.
 """
 
 import pandas as pd
@@ -16,12 +16,13 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # ── 1. LOAD ───────────────────────────────────────────────────
-DATA_FILE = "data/capstone_it_helpdesk.csv"   # ← your dataset's file
+DATA_FILE = "data/capstone_it_helpdesk.csv"
 df = pd.read_csv(DATA_FILE)
 print("Raw shape:", df.shape)
 print(df.head())
 df.info()
 print(df.isnull().sum())
+print(df.describe())
 
 # ── 2. CLEAN ──────────────────────────────────────────────────
 # Document every decision with a comment explaining WHY.
@@ -29,49 +30,56 @@ print(df.isnull().sum())
 # Standardize column names
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 
+# Parse opened_date — coerce bad dates to NaT
+df["opened_date"] = pd.to_datetime(df["opened_date"], errors="coerce", format="mixed")
+
 # Drop rows missing essential identifiers
-# Reason: cannot attribute revenue without an order date
-df = df.dropna(subset=["order_date"])
+# Reason: cannot attribute revenue without an opened date
+df = df.dropna(subset=["opened_date"])
 
-# Parse order_date — coerce bad dates to NaT
-df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+# Fix billed_amount: strip "$" and ",", convert to float
+df["billed_amount"] = df["billed_amount"].str.replace("$", "", regex=False)
+df["billed_amount"] = df["billed_amount"].str.replace(",", "", regex=False).astype(float)
 
-# Fix unit_price: strip "$" and ",", convert to float
-df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
-df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
-
-# Exclude returns (negative unit_price)
-# Reason: question focuses on forward sales; returns analyzed separately
-df = df[df["unit_price"] >= 0]
+# Different column for credits (negative billed_amount)
+# Reason: make credits a separate column instead of filtering them out
+# Credits are still relevant to the analysis of revenue in billed_amount
+df["is_credit"] = df["billed_amount"] < 0
 
 # Remove impossible values that describe() reveals
-# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
-df = df[df["quantity_sold"] != 9999]
-
-# Fill missing quantity_sold with median (low %, aggregate impact minimal)
-df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+# Reason: 9999 and 0 are placeholders for missing data, not real values
+df = df[df["resolution_hours"] != 9999]
+df = df[df["resolution_hours"] != 0]
 
 # Fix category typos: case and spaces first, then the misspellings
 # that value_counts() shows
-df["product_category"] = df["product_category"].str.strip().str.title()
-df["product_category"] = df["product_category"].replace(
-    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+df["category"] = df["category"].str.strip().str.title()
+df["category"] = df["category"].replace(
+    {"Hard Ware": "Hardware", "Netwrok": "Network"}
 )
 
+# Fill blanks in channel with "Unknown"
+# Reason: channel is a categorical variable, and we want to keep these rows in the analysis
+# I am not filling blanks in satisfaction because it is a numeric variable and filling with a value would skew the analysis
+df["channel"] = df["channel"].fillna("Unknown")
+
 # Remove duplicates
+# Reason: duplicates can skew analysis and are likely data entry errors
 df = df.drop_duplicates()
 print("Clean shape:", df.shape)
+print(df.describe())
+print("\nMissing values after cleaning:")
+print(df.isnull().sum())
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
-df["revenue"] = df["unit_price"] * df["quantity_sold"]
-df["month"] = df["order_date"].dt.month
-df["quarter"] = df["order_date"].dt.quarter
+df["month"] = df["opened_date"].dt.month
+df["quarter"] = df["opened_date"].dt.quarter
 
 # ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
 print("\nDescriptive stats (clean):")
 print(df.describe())
-print("\nRevenue by region:")
-print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
+print("\nRevenue by category:")
+print(df.groupby("category")["billed_amount"].sum().sort_values(ascending=False))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 # [State your question in a comment]
