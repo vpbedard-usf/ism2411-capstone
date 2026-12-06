@@ -85,6 +85,8 @@ print(df.groupby("category")["billed_amount"].sum().sort_values(ascending=False)
 # What is our quarterly revenue trend for IT?
 
 df_quarterly_revenue = df.groupby("quarter")["billed_amount"].sum().reset_index()
+print("\nQuarterly revenue trend:")
+print(df_quarterly_revenue)
 
 plt.figure(figsize=(4, 5))
 plt.plot(df_quarterly_revenue["quarter"], df_quarterly_revenue["billed_amount"], marker="o")
@@ -117,9 +119,21 @@ plt.show()
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # Is there a relationship between ticket resolution time and customer satisfaction?
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
-# [Write a one-sentence finding in a comment]
+
+rating = df.groupby("resolution_hours")["satisfaction"].mean().reset_index()
+print("\nAverage satisfaction by resolution time:")
+print(rating)
+
+plt.figure(figsize=(9, 5))
+sns.scatterplot(x="resolution_hours", y="satisfaction", data=rating)
+plt.title("Average Satisfaction by Resolution Time")
+plt.xlabel("Resolution Time (hours)")
+plt.ylabel("Average Satisfaction Rating")
+plt.tight_layout()
+plt.savefig("avg_satisfaction_by_resolution_time.png")
+plt.show()
+
+# There is a negative correlation between resolution time and customer satisfaction, which suggests that longer resolution times lead to lower satisfaction ratings.
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
