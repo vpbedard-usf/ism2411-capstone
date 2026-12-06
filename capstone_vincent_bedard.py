@@ -94,7 +94,7 @@ plt.title("Quarterly Net Billed Amount Trend for IT")
 plt.xlabel("Quarter")
 plt.ylabel("Net Billed Amount")
 plt.tight_layout()
-plt.savefig("quarterly_revenue_trend.png")
+plt.savefig("charts/quarterly_revenue_trend.png")
 plt.show()
 
 # We had a huge spike in Q3, which was likely due to a large project or contract that was completed during that quarter.
@@ -112,7 +112,7 @@ plt.title("Average Resolution Time by Ticket Category")
 plt.xlabel("Ticket Category")
 plt.ylabel("Average Resolution Time (hours)")
 plt.tight_layout()
-plt.savefig("avg_resolution_time_by_category.png")
+plt.savefig("charts/avg_resolution_time_by_category.png")
 plt.show()
 
 # Security, hardware and network tickets take the longest to resolve, which may indicate that these issues are more complex or require specialized knowledge.
@@ -130,7 +130,7 @@ plt.title("Average Satisfaction by Resolution Time")
 plt.xlabel("Resolution Time (hours)")
 plt.ylabel("Average Satisfaction Rating")
 plt.tight_layout()
-plt.savefig("avg_satisfaction_by_resolution_time.png")
+plt.savefig("charts/avg_satisfaction_by_resolution_time.png")
 plt.show()
 
 # There is a negative correlation between resolution time and customer satisfaction, which suggests that longer resolution times lead to lower satisfaction ratings.
