@@ -1,5 +1,7 @@
 ISM2411 Capstone — IT Help Desk Ticket Analysis
 
+[![Capstone Video](https://img.youtube.com/vi/Uk9qOprBtYU/0.jpg)](https://youtu.be/Uk9qOprBtYU)
+
 Vincent Bedard  ·  ISM2411 Python for Business  ·  USF Muma College of Business  ·  December 6, 2026
 
 <a name="overview"></a> <img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f2027,50:203a43,100:2c5364&height=48&section=header&text=Overview&fontSize=24&fontColor=ffffff&fontAlignY=55" width="100%" alt="Overview">
